@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartFarm AI – Predictive Irrigation</title>
+    <meta name="description"
+        content="AI-powered Smart Irrigation System for predicting water requirements and sustainability impact.">
+    <!-- Modern Typography: Google Fonts 'Outfit' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-elements">
+        <div class="blob shape1"></div>
+        <div class="blob shape2"></div>
+        <div class="blob shape3"></div>
+    </div>
+
+    <div class="container">
+        <header style="position: relative;">
+            <div class="top-right-controls">
+                <div id="live-clock" class="live-clock">☀️ Loading time...</div>
+
+                <div class="custom-dropdown">
+                    <button class="dropdown-btn" id="lang-dropdown-btn">🌐 <span id="current-lang">EN</span> ▼</button>
+                    <div class="dropdown-content" id="lang-dropdown-content">
+                        <button class="lang-btn active" data-lang="en">English (EN)</button>
+                        <button class="lang-btn" data-lang="ta">தமிழ் (TA)</button>
+                        <button class="lang-btn" data-lang="hi">हिंदी (HI)</button>
+                    </div>
+                </div>
+
+                <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Mode">☀️</button>
+            </div>
+            <h1 data-i18n="title"><span class="gradient-text">SmartFarm</span> AI</h1>
+            <p data-i18n="subtitle">Predictive Irrigation System & Sustainability Tracker</p>
+        </header>
+
+        <main class="dashboard">
+            <!-- Left Side: Inputs -->
+            <section class="glass-panel input-section">
+                <div class="section-header">
+                    <h2 data-i18n="env_params">Environmental Parameters</h2>
+                    <button type="button" id="sync-sensors-btn" class="sync-btn" title="Fetch Live Sensor Data">
+                        <span class="pulse-icon">📡</span> <span data-i18n="sync_sensors">Sync Live Sensors</span>
+                    </button>
+                </div>
+
+                <!-- Live Weather Forecast Widget -->
+                <div class="glass-panel"
+                    style="margin-bottom: 2rem; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2); display: flex; justify-content: space-between; align-items: center;"
+                    id="weather-widget">
+                    <div>
+                        <h3
+                            style="margin-bottom: 0.3rem; color: #60a5fa; display: flex; align-items: center; gap: 0.5rem;">
+                            <span id="weather-icon">🌍</span> Live Forecast
+                        </h3>
+                        <p id="weather-location" style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+                            Locating your farm...</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span id="weather-temp"
+                            style="font-size: 1.6rem; font-weight: bold; color: var(--text-main);">--°C</span>
+                        <div id="weather-desc" style="font-size: 0.85rem; color: var(--text-muted);">Fetching data...
+                        </div>
+                    </div>
+                </div>
+
+                <form id="prediction-form">
+                    <div class="input-group">
+                        <label for="soil_moisture">
+                            <img src="icon_soil.png" class="param-icon" alt="Soil">
+                            Soil Moisture (<span id="val-soil_moisture" class="slider-display">45%</span>)
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="soil_moisture" min="0" max="100" value="45">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="temperature">
+                            <img src="icon_temp.png" class="param-icon" alt="Temp">
+                            Temperature (<span id="val-temperature" class="slider-display">25°C</span>)
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="temperature" min="0" max="50" value="25">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="humidity">
+                            <img src="icon_humidity.png" class="param-icon" alt="Humidity">
+                            Humidity (<span id="val-humidity" class="slider-display">60%</span>)
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="humidity" min="0" max="100" value="60">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="rain_probability">
+                            <img src="icon_rain.png" class="param-icon" alt="Rain">
+                            Rain Probability (<span id="val-rain_probability" class="slider-display">20%</span>)
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="rain_probability" min="0" max="100" value="20">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="crop_stage">Crop Growth Stage</label>
+                        <select id="crop_stage">
+                            <option value="1">Stage 1 - Initial</option>
+                            <option value="2" selected>Stage 2 - Development</option>
+                            <option value="3">Stage 3 - Mid-Season</option>
+                            <option value="4">Stage 4 - Late</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="prev_irrigation">Prior Irrigation (Liters)</label>
+                        <input type="number" id="prev_irrigation" min="0" max="50" step="0.1" value="5.0"
+                            class="number-input">
+                    </div>
+                    <div class="input-group">
+                        <label for="user_email">Notification Email (Optional)</label>
+                        <input type="email" id="user_email" class="text-input" placeholder="farm@example.com">
+                    </div>
+
+                    <button type="submit" class="glow-btn" id="predict-btn">
+                        <span>Generate Prediction</span>
+                        <div class="btn-loader" id="btn-loader" style="display: none;"></div>
+                    </button>
+                    <div id="notification-msg" class="success-msg"
+                        style="display:none; color: #34d399; margin-top: 1rem; text-align: center; font-size: 0.95rem;">
+                    </div>
+                    <div id="error-message" class="error-msg"></div>
+                </form>
+            </section>
+
+            <!-- Right Side: Outputs -->
+            <section class="results-section">
+                <div class="glass-panel results-card primary-result">
+                    <h3>Climate-Adjusted Output</h3>
+                    <div class="main-metric">
+                        <span id="res-adjusted" class="metric-value">0.00</span>
+                        <span class="metric-unit">Liters</span>
+                    </div>
+                    <p class="subtitle" id="res-predicted-text">AI Prediction: 0.00 L</p>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="glass-panel metric-card">
+                        <div class="icon-box blue">💧</div>
+                        <div class="metric-info">
+                            <h4>Water Saved</h4>
+                            <span id="res-water-saved" class="small-metric">0.00 L</span>
+                            <span class="baseline">vs 10L baseline</span>
+                        </div>
+                    </div>
+                    <div class="glass-panel metric-card">
+                        <div class="icon-box yellow">⚡</div>
+                        <div class="metric-info">
+                            <h4>Electricity Saved</h4>
+                            <span id="res-elec-saved" class="small-metric">0.0000 <span
+                                    class="unit-text">kWh</span></span>
+                        </div>
+                    </div>
+                    <div class="glass-panel metric-card">
+                        <div class="icon-box green">🌿</div>
+                        <div class="metric-info">
+                            <h4>CO₂ Reduced</h4>
+                            <span id="res-co2-saved" class="small-metric">0.0000 <span
+                                    class="unit-text">kg</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid" style="margin-top: 1.5rem; grid-template-columns: 1fr 2fr;">
+                    <div class="glass-panel metric-card">
+                        <div class="icon-box"
+                            style="color: #a855f7; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.2);">
+                            ⏱️</div>
+                        <div class="metric-info">
+                            <h4>Est. Duration</h4>
+                            <span id="res-duration" class="small-metric">0.0 <span class="unit-text">mins</span></span>
+                        </div>
+                    </div>
+                    <div class="glass-panel metric-card"
+                        style="flex-direction: row; justify-content: flex-start; gap: 1.5rem; text-align: left;">
+                        <div class="icon-box"
+                            style="color: #ef4444; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.2);">
+                            🗓️</div>
+                        <div class="metric-info">
+                            <h4>Next Scheduled Irrigation</h4>
+                            <span id="res-next" class="small-metric" style="font-size: 1.4rem;">Pending
+                                Analysis...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Crop Status Card -->
+                <div class="glass-panel" style="margin-top: 1.5rem;">
+                    <h3>Live Crop Health</h3>
+                    <div class="crop-status-container">
+                        <div class="crop-image-wrapper">
+                            <img src="crop.png" alt="Crop Image" class="crop-image" id="crop-image-display">
+                            <div class="crop-water-overlay" id="crop-water-level" style="height: 50%;"></div>
+                        </div>
+                        <div class="crop-stats">
+                            <div class="stat-row">
+                                <span class="stat-label">Growth Stage:</span>
+                                <span class="stat-value" id="res-crop-stage">Stage 2 (Development)</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Estimated Growth:</span>
+                                <div
+                                    style="display: flex; align-items: center; gap: 0.5rem; flex: 1; max-width: 200px;">
+                                    <div class="progress-track"
+                                        style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                        <div id="growth-progress"
+                                            style="height: 100%; width: 50%; background: #34d399; transition: width 1s ease;">
+                                        </div>
+                                    </div>
+                                    <span class="stat-value" id="val-growth-pct" style="min-width: 45px;">50%</span>
+                                </div>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Total Water Content:</span>
+                                <span class="stat-value" id="res-water-content"
+                                    style="color: #60a5fa; font-weight: bold;">-- L / Week</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day-wise summary -->
+                <div class="glass-panel" style="margin-top: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Day-Wise Irrigation Summary</h3>
+                        <div class="weekly-compare">
+                            <span class="compare-label">Past Week vs This Week:</span>
+                            <span class="compare-value" id="val-past-week">-- L</span>
+                            <span class="compare-arrow">➔</span>
+                            <span class="compare-value highlight" id="val-this-week">-- L</span>
+                        </div>
+                    </div>
+                    <div class="summary-table-container">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Water Used</th>
+                                    <th>Soil Moisture</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-tbody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 1rem;">Generate
+                                        prediction to populate</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Water Saving Tips Card -->
+                <div class="glass-panel tips-card" style="margin-top: 1.5rem; border-color: rgba(59, 130, 246, 0.3);">
+                    <h3 style="color: var(--accent-blue); display: flex; align-items: center; gap: 0.5rem;">
+                        <span>💡</span> Water Conservation Tips
+                    </h3>
+                    <ul class="tips-list">
+                        <li><strong>Mulch heavily:</strong> Applying organic mulch retains soil moisture and minimizes
+                            direct evaporation.</li>
+                        <li><strong>Night/Dawn Irrigation:</strong> Water during cooler hours to prevent sun evaporation
+                            wastage.</li>
+                        <li><strong>Monitor leaks:</strong> A single dripping hose can waste over 100 liters of water
+                            per week.</li>
+                        <li><strong>Weed control:</strong> Weeds steal valuable hydration from your crops. Keep the farm
+                            clear!</li>
+                    </ul>
+                </div>
+
+                <!-- Dynamic Chart Container -->
+                <div class="glass-panel chart-container">
+                    <h3>Daily Methodology Comparison</h3>
+                    <div class="chart-bars">
+                        <div class="bar-wrapper">
+                            <span class="bar-value" id="val-trad">10.0L</span>
+                            <div class="bar traditional" style="height: 100%;"></div>
+                            <span class="bar-label">Fixed</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <span class="bar-value" id="val-ai">0.0L</span>
+                            <div class="bar ai" id="bar-predicted" style="height: 0%;"></div>
+                            <span class="bar-label">AI Raw</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <span class="bar-value" id="val-adj">0.0L</span>
+                            <div class="bar adjusted" id="bar-adjusted" style="height: 0%;"></div>
+                            <span class="bar-label">Adjusted</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- AI Chatbot Widget -->
+    <div class="chatbot-widget">
+        <button id="chatbot-toggle" class="chatbot-toggle" title="Chat with SmartFarm AI">💬</button>
+        <div id="chatbot-window" class="chatbot-window glass-panel" style="display: none;">
+            <div class="chatbot-header">
+                <div style="display:flex; flex-direction:column; gap:0.2rem">
+                    <h3>SmartFarm Assistant</h3>
+                    <select id="chatbot-lang" class="chatbot-lang-select">
+                        <option value="en">English (EN)</option>
+                        <option value="hi">हिन्दी (HI)</option>
+                        <option value="ta">தமிழ் (TA)</option>
+                    </select>
+                </div>
+                <button id="chatbot-close">✖</button>
+            </div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="message ai-msg">Hello! I'm your AI farming assistant. How can I help you optimize your
+                    irrigation today?</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-text" placeholder="Ask about your farm...">
+                <button id="chatbot-send">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

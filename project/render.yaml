@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: smartfarm-frontend
+    env: static
+    staticPublishPath: frontend
+    buildCommand: ""
+    # No build needed for static files
+
+  - type: web
+    name: smartfarm-backend
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python app.py"
